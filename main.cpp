@@ -9,13 +9,16 @@
 #include <QCommandLineParser>
 #include <QFileInfo>
 #ifdef _WEBBOX
-#include <QtWebEngine>
+// Qt6: QtWebEngineWidgets no longer requires an explicit initialize() call for
+// the widgets use case. The old <QtWebEngine> umbrella header and
+// QtWebEngine::initialize() (QML bootstrap) were removed in Qt6.
 #include "url_schemes.h"
 #endif
 
 int main(int argc, char *argv[])
 {
-    QCoreApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
+    // Qt6: High-DPI scaling is always enabled and Qt::AA_EnableHighDpiScaling
+    // was deprecated/removed. The attribute is no longer needed.
     QApplication a(argc, argv);
     a.setApplicationName("Qqsp");
     a.setOrganizationName("Qqsp");
@@ -53,8 +56,9 @@ int main(int argc, char *argv[])
     parser.process(a);
 
 #ifdef _WEBBOX
+    // Qt6: only custom URL scheme registration is required; QtWebEngine::initialize()
+    // is no longer needed for the WebEngine widgets use case.
     register_url_schemes();
-    QtWebEngine::initialize();
 #endif
 
     MainWindow w;

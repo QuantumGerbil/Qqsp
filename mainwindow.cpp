@@ -14,7 +14,7 @@
 #include <QLocale>
 #include <QInputDialog>
 #include <QMimeData>
-#include <QDesktopWidget>
+#include <QScreen> // Qt6: replaces removed QDesktopWidget
 
 #include "callbacks_gui.h"
 #include "comtools.h"
@@ -479,7 +479,13 @@ void MainWindow::LoadSettings(QString filePath)
 
     restoreGeometry(settings->value("mainWindow/geometry").toByteArray());
     if ( isMaximized() )
-        setGeometry( QApplication::desktop()->availableGeometry( this ) );
+    {
+        // Qt6: QApplication::desktop()->availableGeometry() was removed.
+        // Use the QScreen associated with this window (falls back to primary).
+        QScreen *scr = screen() ? screen() : QGuiApplication::primaryScreen();
+        if (scr)
+            setGeometry( scr->availableGeometry() );
+    }
     restoreState(settings->value("mainWindow/windowState").toByteArray());
 
     if (settings->value("mainWindow/isMaximized", isMaximized()).toBool())
@@ -601,12 +607,12 @@ void MainWindow::CreateMenuBar()
 
     // Open item
     action = _fileMenu->addAction(QIcon(":/gfx/menu/open"), tr("Open game..."),
-        this, SLOT(OnOpenGame()), QKeySequence(Qt::ALT + Qt::Key_O));
+        this, SLOT(OnOpenGame()), QKeySequence(Qt::ALT | Qt::Key_O));
     mainToolBar->addAction(action);
 
     // New game item
     action = _fileMenu->addAction(QIcon(":/gfx/menu/new"),tr("Restart game"),
-        this, SLOT(OnRestartGame()), QKeySequence(Qt::ALT + Qt::Key_N));
+        this, SLOT(OnRestartGame()), QKeySequence(Qt::ALT | Qt::Key_N));
     mainToolBar->addAction(action);
 
     _fileMenu->addSeparator();
@@ -614,7 +620,7 @@ void MainWindow::CreateMenuBar()
 
     // Exit item
     action = _fileMenu->addAction(QIcon(":/gfx/menu/exit"), tr("Exit"),
-        this, SLOT(close()), QKeySequence(Qt::ALT + Qt::Key_X));
+        this, SLOT(close()), QKeySequence(Qt::ALT | Qt::Key_X));
     mainToolBar->addAction(action);
     //------------------------------------------------------------------
     mainToolBar->addSeparator();
@@ -623,11 +629,11 @@ void MainWindow::CreateMenuBar()
 
     // Open saved game item
     action =  _gameMenu->addAction(QIcon(":/gfx/menu/statusopen"), tr("Open saved game..."),
-        this, SLOT(OnOpenSavedGame()), QKeySequence(Qt::CTRL + Qt::Key_O));
+        this, SLOT(OnOpenSavedGame()), QKeySequence(Qt::CTRL | Qt::Key_O));
     mainToolBar->addAction(action);
     // Save game item
     action =  _gameMenu->addAction(QIcon(":/gfx/menu/statussave"), tr("Save game..."),
-        this, SLOT(OnSaveGame()), QKeySequence(Qt::CTRL + Qt::Key_S));
+        this, SLOT(OnSaveGame()), QKeySequence(Qt::CTRL | Qt::Key_S));
     mainToolBar->addAction(action);
     // Open quicksave item
     action =  _gameMenu->addAction(tr("Quick Load"),
@@ -647,39 +653,39 @@ void MainWindow::CreateMenuBar()
 
     // Objects item
     action = _objectsWidget->toggleViewAction();
-    action->setShortcut(QKeySequence(Qt::CTRL + Qt::Key_1));
+    action->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_1));
     _showHideMenu->addAction(action);
 
     // Actions item
     action = _actionsWidget->toggleViewAction();
-    action->setShortcut(QKeySequence(Qt::CTRL + Qt::Key_2));
+    action->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_2));
     _showHideMenu->addAction(action);
 
     // Additional desc item
     action = _descWidget->toggleViewAction();
-    action->setShortcut(QKeySequence(Qt::CTRL + Qt::Key_3));
+    action->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_3));
     _showHideMenu->addAction(action);
 
     // Input area item
     action = _inputWidget->toggleViewAction();
-    action->setShortcut(QKeySequence(Qt::CTRL + Qt::Key_4));
+    action->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_4));
     _showHideMenu->addAction(action);
 
     // Main desc item
     action = _mainDescWidget->toggleViewAction();
-    action->setShortcut(QKeySequence(Qt::CTRL + Qt::Key_5));
+    action->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_5));
     _showHideMenu->addAction(action);
 
     // Image item
     action = _imgViewWidget->toggleViewAction();
-    action->setShortcut(QKeySequence(Qt::CTRL + Qt::Key_6));
+    action->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_6));
     _showHideMenu->addAction(action);
 
     _showHideMenu->addSeparator();
 
     // Captions item
     action = _showHideMenu->addAction(tr("Captions"));
-    action->setShortcut(QKeySequence(Qt::CTRL + Qt::Key_6));
+    action->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_6));
     action->setCheckable(true);
     if(_objectsWidget->titleBarWidget() == 0)
         action->setChecked(true);
@@ -689,13 +695,13 @@ void MainWindow::CreateMenuBar()
 
     // ToolBar
     action = mainToolBar->toggleViewAction();
-    action->setShortcut(QKeySequence(Qt::CTRL + Qt::Key_7));
+    action->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_7));
     _showHideMenu->addAction(action);
 
     //TODO: MenuBar
     // MenuBar
     //action = _showHideMenu->addAction(tr("MenuBar"));
-    //action->setShortcut(QKeySequence(Qt::CTRL + Qt::Key_7));
+    //action->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_7));
     //action->setCheckable(true);
     //if(mainMenuBar->isVisible())
     //    action->setChecked(true);
@@ -705,7 +711,7 @@ void MainWindow::CreateMenuBar()
 
     // Hotkeys for actions item
     action = _showHideMenu->addAction(tr("Hotkeys for actions"));
-    action->setShortcut(QKeySequence(Qt::CTRL + Qt::Key_8));
+    action->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_8));
     action->setCheckable(true);
     action->setChecked(m_isShowHotkeys);
     connect(action, SIGNAL(toggled(bool)), this, SLOT(OnToggleHotkeys(bool)));
@@ -720,18 +726,18 @@ void MainWindow::CreateMenuBar()
 
     // Display HTML code as plain text
     action = _settingsMenu->addAction(tr("Display HTML code as plain text"));
-    action->setShortcut(QKeySequence(Qt::ALT + Qt::Key_D));
+    action->setShortcut(QKeySequence(Qt::ALT | Qt::Key_D));
     action->setCheckable(true);
     action->setChecked(showPlainText);
     connect(action, SIGNAL(toggled(bool)), this, SLOT(OnToggleShowPlainText(bool)));
 //    _settingsMenu->addAction(tr("Display HTML code as plain text"),
-//        this, SLOT(OnToggleShowPlainText()), QKeySequence(Qt::ALT + Qt::Key_D))->setCheckable(true);
+//        this, SLOT(OnToggleShowPlainText()), QKeySequence(Qt::ALT | Qt::Key_D))->setCheckable(true);
 
     _settingsMenu->addSeparator();
 
     // Options item
     action =  _settingsMenu->addAction(tr("Options..."),
-        this, SLOT(OnOptions()), QKeySequence(Qt::CTRL + Qt::ALT + Qt::Key_O));
+        this, SLOT(OnOptions()), QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_O));
     //mainToolBar->addAction(action);
     //------------------------------------------------------------------
     //mainToolBar->addSeparator();
@@ -740,7 +746,7 @@ void MainWindow::CreateMenuBar()
 
     // About item
     action =  helpMenu->addAction(QIcon(":/gfx/menu/about"), tr("About..."),
-        this, SLOT(OnAbout()), QKeySequence(Qt::CTRL + Qt::Key_H));
+        this, SLOT(OnAbout()), QKeySequence(Qt::CTRL | Qt::Key_H));
     mainToolBar->addAction(action);
 }
 

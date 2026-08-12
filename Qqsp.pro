@@ -1,4 +1,5 @@
-QT       += core gui widgets multimedia
+# NOTE: Qt6 prefers CMake (see CMakeLists.txt). This .pro is kept for qmake users.
+QT       += core gui widgets multimedia multimediawidgets
 #QT += multimedia-private
 
 TARGET = Qqsp
@@ -15,9 +16,9 @@ DEFINES += QT_DEPRECATED_WARNINGS
 # You can also select to disable deprecated APIs only up to a certain version of Qt.
 DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 
-CONFIG += c++14
+CONFIG += c++17
 #CONFIG += c11
-#QMAKE_CXXFLAGS+= -std=c++14
+#QMAKE_CXXFLAGS+= -std=c++17
 QMAKE_CFLAGS += -std=c11
 
 INCLUDEPATH += $$PWD/qsp/bindings/default/
@@ -153,7 +154,9 @@ CONFIG += enable-webbox
 enable-webbox {
   DEFINES += _WEBBOX
   DEFINES += _WEBBOX_COMMON
-  QT += webengine webenginewidgets webchannel
+  # Qt6: the QML-only "webengine" module was removed; widgets use webenginewidgets
+  # (which pulls in webenginecore) plus webchannel.
+  QT += webenginewidgets webchannel
   SOURCES += qspwebbox.cpp \
     qspwebengineurlrequestinterceptor.cpp \
     qspwebengineurlschemehandler.cpp \
@@ -194,7 +197,10 @@ disable-nativedialog {
 
 enable-android {
   DEFINES += _ANDROIDQT
-  QT += androidextras
+  # Qt6: the androidextras module was removed; its functionality moved into
+  # QtCore (QJniObject / QJniEnvironment). androidfiledialog.cpp may need porting
+  # to the new JNI API when the Android build is re-enabled.
+  # QT += androidextras
   SOURCES += androidfiledialog.cpp
   HEADERS += androidfiledialog.h
 }

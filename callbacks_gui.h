@@ -5,6 +5,7 @@
 #include <qsp_default.h>
 #include <QMap>
 #include <QMediaPlayer>
+#include <QAudioOutput> // Qt6: volume moved from QMediaPlayer to QAudioOutput
 #include "mainwindow.h"
 
 typedef QMap<QString, QMediaPlayer*> QSPSounds;
