@@ -6,7 +6,7 @@
 #include <QLabel>
 #include <QImage>
 #include <QMediaPlayer>
-#include <QMediaPlaylist>
+// Qt6: QMediaPlaylist was removed. Looping is now done via QMediaPlayer::setLoops().
 #include <QSize>
 #include <QMutex>
 
@@ -32,7 +32,6 @@ private:
     QString m_filename;
     VideoFrameProcessor vfp;
     QMediaPlayer mediaPlayer;
-    QMediaPlaylist playlist;
     bool m_videoError;
     bool m_medialLoaded;
     QMutex mutex;

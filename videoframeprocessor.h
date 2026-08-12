@@ -1,17 +1,23 @@
 #ifndef VIDEOFRAMEPROCESSOR_H
 #define VIDEOFRAMEPROCESSOR_H
 
+// Qt6 migration:
+//   The Qt5 video pipeline based on QAbstractVideoSurface was removed in Qt6.
+//   In Qt6 frames are delivered through QVideoSink::videoFrameChanged(QVideoFrame).
+//   This class now owns a QVideoSink and re-emits decoded frames as QImage,
+//   preserving the original public contract (newFrame(QImage), mediaResolution,
+//   hasFrame) used by VideoLabel.
+// REWRITE: In the Rust port this maps to a video-sink callback (e.g. a channel of
+//          decoded frames). Ownership of QVideoSink here is Qt parent-based; the
+//          Rust equivalent should model a single owner + observers explicitly.
+
 #include <QObject>
-#include <QAbstractVideoSurface>
-#include <QAbstractVideoBuffer>
+#include <QVideoSink>
 #include <QVideoFrame>
-#include <QList>
 #include <QSize>
 #include <QImage>
-#include <QString>
-//#include <QTimer>
 
-class VideoFrameProcessor : public QAbstractVideoSurface
+class VideoFrameProcessor : public QObject
 {
     Q_OBJECT
 
@@ -20,19 +26,20 @@ signals:
     void newFrame(QImage);
 
 public:
-    explicit VideoFrameProcessor(QObject *parent = 0);
+    explicit VideoFrameProcessor(QObject *parent = nullptr);
     ~VideoFrameProcessor();
-    bool present(const QVideoFrame& frame);
-    QList<QVideoFrame::PixelFormat> supportedPixelFormats(QAbstractVideoBuffer::HandleType handleType) const;
-    bool isFormatSupported(const QVideoSurfaceFormat &format) const;
-    //QImage curFrame;
+
+    // The sink to hand to QMediaPlayer::setVideoSink()/setVideoOutput().
+    QVideoSink *videoSink() { return &m_sink; }
+
     QSize mediaResolution;
     bool hasFrame;
-//    QTimer timer;
+
 private:
+    QVideoSink m_sink;
 
 private slots:
-    void OnFrameTimeout();
+    void OnVideoFrameChanged(const QVideoFrame &frame);
 };
 
 #endif // VIDEOFRAMEPROCESSOR_H

@@ -25,7 +25,7 @@ QString QSPTools::HtmlizeWhitespaces(const QString& str)
         ch = *i;
         if(ch == QChar('<'))
         {
-            quote = 0;
+            quote = QChar();  // Qt6: QChar(int) is explicit; assign a null QChar
             while (i != str.end())
             {
                 ch = *i;
@@ -69,7 +69,7 @@ QString QSPTools::HtmlizeWhitespaces(const QString& str)
                     else
                     {
                         if (ch == quote)
-                            quote = 0;
+                            quote = QChar();  // Qt6: QChar(int) is explicit; assign a null QChar
                         out.append(ch);
                     }
                 }

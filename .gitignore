@@ -61,3 +61,7 @@ core
 config.pri
 config.in
 .qmake.cache
+
+# CMake build output
+/build/
+build/
