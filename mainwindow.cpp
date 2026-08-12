@@ -148,8 +148,12 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
     }
     else
     {
-        if(autostartLastGame)
-            OpenGameFile(lastGame);
+        if(autostartLastGame && !lastGame.isEmpty())
+        {
+            QFileInfo lastGameFile(lastGame);
+            if(lastGameFile.exists() && lastGameFile.isFile())
+                OpenGameFile(lastGame);
+        }
     }
 }
 
