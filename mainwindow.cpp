@@ -104,6 +104,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
 
     disableVideo = false;
     m_videoFix = false;
+    disableHardwareAcceleration = false;
 
     perGameConfig = true;
     autostartLastGame = false;
@@ -528,6 +529,10 @@ void MainWindow::LoadSettings(QString filePath)
     m_videoFix = settings->value("application/videoFix", m_videoFix).toBool();
     SetVideoFix(m_videoFix);
 
+    // Applied at startup in main(); stored here so the Options dialog can read
+    // and write it. A change only takes effect on the next launch.
+    disableHardwareAcceleration = settings->value("application/disableHardwareAcceleration", disableHardwareAcceleration).toBool();
+
     lastGame = settings->value("application/lastGame", lastGame).toString();
     autostartLastGame = settings->value("application/autostartLastGame", autostartLastGame).toBool();
 
@@ -583,6 +588,7 @@ void MainWindow::SaveSettings(QString filePath)
 
     settings->setValue("application/disableVideo", disableVideo);
     settings->setValue("application/videoFix", m_videoFix);
+    settings->setValue("application/disableHardwareAcceleration", disableHardwareAcceleration);
 
     settings->setValue("application/lastGame", lastGame);
     settings->setValue("application/autostartLastGame", autostartLastGame);

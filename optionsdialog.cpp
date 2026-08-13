@@ -40,6 +40,7 @@ OptionsDialog::OptionsDialog(QWidget *parent) :
     ui->checkBox_videoFix->setChecked(mw->GetVideoFix());
     ui->checkBox_HTML5Extras->setChecked(mw->GetAllowHTML5Extras());
     ui->checkBox_CaseInsensitiveFilePath->setChecked(mw->GetUseCaseInsensitiveFilePath());
+    ui->checkBox_disableHardwareAcceleration->setChecked(mw->GetDisableHardwareAcceleration());
 #ifdef _WIN32
     ui->checkBox_CaseInsensitiveFilePath->setVisible(false);
 #endif
@@ -150,6 +151,7 @@ void OptionsDialog::on_pushButton_ok_clicked()
     mw->SetVideoFix(ui->checkBox_videoFix->isChecked());
     mw->SetAllowHTML5Extras(ui->checkBox_HTML5Extras->isChecked());
     mw->SetUseCaseInsensitiveFilePath(ui->checkBox_CaseInsensitiveFilePath->isChecked());
+    mw->SetDisableHardwareAcceleration(ui->checkBox_disableHardwareAcceleration->isChecked());
     if(ui->comboBox_language->count() > 0)
         mw->SetLangID(ui->comboBox_language->itemData(ui->comboBox_language->currentIndex()).toString());
     if(mw->GetOverallVolume() != ui->horizontalSlider_volume->value() / 100.0f)

@@ -126,6 +126,11 @@ public:
     void SetDisableVideo(bool isDisableVideo);
     bool GetVideoFix() { return m_videoFix; }
     void SetVideoFix(bool isFix);
+    // WebEngine hardware (GPU) acceleration toggle. The value is only persisted
+    // here; it is applied at process startup in main() (QtWebEngine reads its
+    // Chromium flags once), so a change takes effect on the next launch.
+    bool GetDisableHardwareAcceleration() { return disableHardwareAcceleration; }
+    void SetDisableHardwareAcceleration(bool isDisable) { disableHardwareAcceleration = isDisable; }
     void SetAllowHTML5Extras(bool HTML5Extras);
     bool GetAllowHTML5Extras() { return m_isAllowHTML5Extras; }
     void SetUseCaseInsensitiveFilePath(bool CaseInsensitiveFilePath);
@@ -218,6 +223,7 @@ private:
     QString langid;
     bool disableVideo;
     bool m_videoFix;
+    bool disableHardwareAcceleration;
     bool m_isAllowHTML5Extras;
 
 public slots:

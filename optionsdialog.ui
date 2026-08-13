@@ -317,6 +317,16 @@
        </property>
       </widget>
      </item>
+     <item row="13" column="0">
+      <widget class="QCheckBox" name="checkBox_disableHardwareAcceleration">
+       <property name="toolTip">
+        <string>Route the embedded browser through software rendering. Fixes video/GPU &quot;context lost&quot; crashes on some drivers. Takes effect after restarting the application.</string>
+       </property>
+       <property name="text">
+        <string>Disable hardware acceleration (requires restart)</string>
+       </property>
+      </widget>
+     </item>
     </layout>
    </item>
    <item>

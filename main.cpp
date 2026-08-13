@@ -17,33 +17,6 @@
 
 int main(int argc, char *argv[])
 {
-#ifdef _WEBBOX
-    // Qt6/QtWebEngine: when a game injects an HTML5 <video> element into the
-    // WebBox, the embedded Chromium tries to hardware-composite the decoded
-    // frames. On many Linux GPU/driver combinations this fails with a
-    // "Compositor returned null texture" followed by a cascade of
-    // "Context lost during MakeCurrent" / "SharedImageStub: context already
-    // lost" errors, because the GPU texture-sharing path is broken for that
-    // driver. Routing the embedded browser through the software compositing
-    // path avoids the crash while still playing the video.
-    //
-    // This must be set BEFORE QApplication is constructed, since building the
-    // application initializes QtWebEngine (which reads the flags once). We only
-    // provide a default; if the user has already customized
-    // QTWEBENGINE_CHROMIUM_FLAGS we append to it instead of overwriting, and we
-    // never add the flag twice.
-    {
-        QByteArray chromiumFlags = qgetenv("QTWEBENGINE_CHROMIUM_FLAGS");
-        if(!chromiumFlags.contains("disable-gpu"))
-        {
-            if(!chromiumFlags.isEmpty())
-                chromiumFlags.append(' ');
-            chromiumFlags.append("--disable-gpu");
-            qputenv("QTWEBENGINE_CHROMIUM_FLAGS", chromiumFlags);
-        }
-    }
-#endif
-
     // Qt6: High-DPI scaling is always enabled and Qt::AA_EnableHighDpiScaling
     // was deprecated/removed. The attribute is no longer needed.
     QApplication a(argc, argv);
@@ -56,17 +29,55 @@ int main(int argc, char *argv[])
     QObject::tr("__LANGID__");
 
     QString langid;
+    // Whether the user has asked to disable hardware (GPU) acceleration for the
+    // embedded QtWebEngine browser. Read here, alongside the language, so it can
+    // be applied before WebEngine spins up its GPU process (see below).
+    bool disableHardwareAcceleration = false;
     QFileInfo settingsFile(QApplication::applicationDirPath() + "/" + QSP_CUSTOM_CONFIG);
     if(settingsFile.exists() && settingsFile.isFile())
     {
         QSettings settings(QApplication::applicationDirPath() + "/" + QSP_CUSTOM_CONFIG, QSettings::IniFormat);
         langid = settings.value("application/language", QLocale::system().name()).toString();
+        disableHardwareAcceleration = settings.value("application/disableHardwareAcceleration", false).toBool();
     }
     else
     {
         QSettings settings(QSettings::IniFormat, QSettings::UserScope, QApplication::organizationName(), QApplication::applicationName());
         langid = settings.value("application/language", QLocale::system().name()).toString();
+        disableHardwareAcceleration = settings.value("application/disableHardwareAcceleration", false).toBool();
     }
+
+#ifdef _WEBBOX
+    // Qt6/QtWebEngine: when a game injects an HTML5 <video> element into the
+    // WebBox, the embedded Chromium tries to hardware-composite the decoded
+    // frames. On some Linux GPU/driver combinations this fails with a
+    // "Compositor returned null texture" followed by a cascade of
+    // "Context lost during MakeCurrent" / "SharedImageStub: context already
+    // lost" errors, because the GPU texture-sharing path is broken for that
+    // driver. Disabling hardware acceleration routes the embedded browser
+    // through the software compositing path, which avoids the crash while still
+    // playing the video.
+    //
+    // This is opt-in via Options -> "Disable hardware acceleration (WebEngine)"
+    // and only takes effect on the next launch, because QtWebEngine reads
+    // QTWEBENGINE_CHROMIUM_FLAGS once when it starts its GPU process. We set the
+    // flag before MainWindow (and therefore the first QWebEngineView) is
+    // created. Any flags the user already exported are preserved and the flag is
+    // never added twice.
+    if(disableHardwareAcceleration)
+    {
+        QByteArray chromiumFlags = qgetenv("QTWEBENGINE_CHROMIUM_FLAGS");
+        if(!chromiumFlags.contains("disable-gpu"))
+        {
+            if(!chromiumFlags.isEmpty())
+                chromiumFlags.append(' ');
+            chromiumFlags.append("--disable-gpu");
+            qputenv("QTWEBENGINE_CHROMIUM_FLAGS", chromiumFlags);
+        }
+    }
+#else
+    Q_UNUSED(disableHardwareAcceleration);
+#endif
     QTranslator qtTranslator;
 
     if(qtTranslator.load(QApplication::applicationName() + "." + langid, QApplication::applicationDirPath()))
