@@ -17,6 +17,33 @@
 
 int main(int argc, char *argv[])
 {
+#ifdef _WEBBOX
+    // Qt6/QtWebEngine: when a game injects an HTML5 <video> element into the
+    // WebBox, the embedded Chromium tries to hardware-composite the decoded
+    // frames. On many Linux GPU/driver combinations this fails with a
+    // "Compositor returned null texture" followed by a cascade of
+    // "Context lost during MakeCurrent" / "SharedImageStub: context already
+    // lost" errors, because the GPU texture-sharing path is broken for that
+    // driver. Routing the embedded browser through the software compositing
+    // path avoids the crash while still playing the video.
+    //
+    // This must be set BEFORE QApplication is constructed, since building the
+    // application initializes QtWebEngine (which reads the flags once). We only
+    // provide a default; if the user has already customized
+    // QTWEBENGINE_CHROMIUM_FLAGS we append to it instead of overwriting, and we
+    // never add the flag twice.
+    {
+        QByteArray chromiumFlags = qgetenv("QTWEBENGINE_CHROMIUM_FLAGS");
+        if(!chromiumFlags.contains("disable-gpu"))
+        {
+            if(!chromiumFlags.isEmpty())
+                chromiumFlags.append(' ');
+            chromiumFlags.append("--disable-gpu");
+            qputenv("QTWEBENGINE_CHROMIUM_FLAGS", chromiumFlags);
+        }
+    }
+#endif
+
     // Qt6: High-DPI scaling is always enabled and Qt::AA_EnableHighDpiScaling
     // was deprecated/removed. The attribute is no longer needed.
     QApplication a(argc, argv);
